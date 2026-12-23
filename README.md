@@ -99,12 +99,8 @@
 
 <h2 align="center">🌌 CONTRIBUTION GALAXY</h2>
 
-<p align="center"><img src="https://github-readme-activity-graph.vercel.app/graph?username=jaspreetkaur031&amp;theme=tokyo-night" width="100%"/></p>
-
 <p align="center"><img src="https://raw.githubusercontent.com/jaspreetkaur031/jaspreetkaur031/output/github-contribution-grid-snake-dark.svg" width="100%"/></p>
 
-<h2 align="center">🏆 GITHUB ACHIEVEMENTS</h2>
-<p align="center"><img src="https://github-profile-trophy.vercel.app/?username=jaspreetkaur031&amp;theme=discord&amp;no-frame=true&amp;no-bg=true" width="100%"/></p>
 <h2 align="center">🤝 LET'S CONNECT</h2>
 
 <p align="center">Build with purpose. Learn without limits. Ship with confidence.</p>
