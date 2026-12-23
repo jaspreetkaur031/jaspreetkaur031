@@ -57,24 +57,16 @@
 
 <hr/>
 
-<h2 align="center">🚀 FEATURED PROJECTS</h2>
-<h3>MIRACULOUS — Music Streaming Platform</h3>
-<p>Music discovery, artists and albums, playback controls and responsive UI.</p>
-<p><strong>Technologies:</strong> React · JavaScript · CSS</p>
-<p><a href="https://github.com/jaspreetkaur031/music-app-react">View source</a> · <a href="https://miraculous-musiclistening-site.netlify.app/discover">Live demo</a></p>
-<h3>VAULTFLOW — Zero-Knowledge Secrets Manager</h3>
-<p>Client-side AES-256-GCM encryption, environment management, versioning, drift detection and audit logs.</p>
-<p><strong>Technologies:</strong> React · Node.js · Supabase · PostgreSQL · Web Crypto API</p>
-<p><a href="https://github.com/jaspreetkaur031/Secrets-manager">View source</a> · <a href="https://zero-vaultix.vercel.app/">Live demo</a></p>
-<h3>ZERODHA — Stock Trading Platform</h3>
-<p>Authentication, holdings, positions, order management, portfolio dashboard and charts.</p>
-<p><strong>Technologies:</strong> React · Node.js · Express · MongoDB · Chart.js</p>
-<p><a href="https://github.com/jaspreetkaur031/ZerodhaStockTrading_Platform01">View source</a> · <a href="https://zerodha-stock-marketing-platform.netlify.app/">Live demo</a></p>
-<h3>GYAANSATRA — E-Learning Management Platform</h3>
-<p>Role-based access, course creation, enrollment, progress tracking, REST APIs and video streaming.</p>
-<p><strong>Technologies:</strong> React · Node.js · Express · PostgreSQL</p>
-<p><a href="https://github.com/jaspreetkaur031/GyaanSatra">View source</a></p>
-
+<!-- OCTOPUS_PROJECTS_START -->
+<h2 align="center">🐙 FEATURED PROJECTS</h2>
+<p align="center"><img src="./assets/octopus-projects-1.svg" width="100%" alt="Animated octopus holding project cards"/></p>
+<p align="center">
+<b>Miraculous</b> · <a href="https://github.com/jaspreetkaur031/music-app-react">Source</a> · <a href="https://miraculous-musiclistening-site.netlify.app/discover">Live demo</a><br/>
+<b>VaultFlow</b> · <a href="https://github.com/jaspreetkaur031/Secrets-manager">Source</a> · <a href="https://zero-vaultix.vercel.app/">Live demo</a><br/>
+<b>Zerodha</b> · <a href="https://github.com/jaspreetkaur031/ZerodhaStockTrading_Platform01">Source</a> · <a href="https://zerodha-stock-marketing-platform.netlify.app/">Live demo</a><br/>
+<b>GyaanSatra</b> · <a href="https://github.com/jaspreetkaur031/GyaanSatra">Source</a><br/>
+</p>
+<!-- OCTOPUS_PROJECTS_END -->
 <hr/>
 
 <h2 align="center">🗺️ PROJECT UNIVERSE</h2>
