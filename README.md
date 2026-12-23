@@ -69,14 +69,14 @@
 <!-- OCTOPUS_PROJECTS_END -->
 <hr/>
 
-<h2 align="center">🗺️ PROJECT UNIVERSE</h2>
+<!-- <h2 align="center">🗺️ PROJECT UNIVERSE</h2>
 
 <p align="center"><img src="./assets/projects.svg" width="100%" alt="Featured projects"/></p>
 <p align="center"><img src="./assets/binary-constellation.svg" width="100%" alt="Animated repository connection graph"/></p>
 
 <p align="center"><a href="https://github.com/jaspreetkaur031?tab=repositories">Explore all repositories</a></p>
 
-<hr/>
+<hr/> -->
 
 <h2 align="center">⌨️ ENGINEERING JOURNEY</h2>
 <p align="center"><img src="./assets/journey.svg" width="100%" alt="Engineering journey"/></p>
