@@ -1,0 +1,638 @@
+name: Refresh binary profile art
+
+on:
+  workflow_dispatch:
+    inputs:
+      install_readme:
+        description: Install or replace README.md
+        type: boolean
+        default: true
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binary-profile-art
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: pip install Pillow
+
+      - name: Generate original SVG artwork
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INSTALL_README: ${{ github.event_name == 'workflow_dispatch' && inputs.install_readme }}
+        run: |
+          python - <<'PY'
+          import os, json, math, io, html, urllib.request
+          from pathlib import Path
+          from collections import defaultdict
+          from PIL import Image, ImageOps
+
+          A = Path("assets")
+          A.mkdir(exist_ok=True)
+
+          USER = "jaspreetkaur031"
+          CYAN, PURPLE = "#82f5f5", "#cbbaff"
+          FONT = "Consolas, monospace"
+
+          def esc(v):
+              return html.escape(str(v), quote=True)
+
+          def text(x,y,s,size=14,color="#e8eef7",anchor="start",weight=400):
+              return f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" fill="{color}" text-anchor="{anchor}" font-weight="{weight}">{esc(s)}</text>'
+
+          def rect(x,y,w,h,fill,stroke="none",r=10):
+              return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}"/>'
+
+          def circle(x,y,r,fill,stroke="none"):
+              return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}"/>'
+
+          def base(w,h):
+              return [
+                  '<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a2b"/><stop offset="1" stop-color="#251932"/></linearGradient><pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#a4b7d9" opacity=".18"/></pattern></defs>',
+                  rect(1,1,w-2,h-2,"url(#bg)","#43516b",15),
+                  rect(2,2,w-4,h-4,"url(#grid)")
+              ]
+
+          def save(name,w,h,p):
+              (A/name).write_text(
+                  f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><title>{esc(name)}</title>'
+                  + ''.join(p) + '</svg>',
+                  encoding="utf-8"
+              )
+
+          def api(path):
+              req = urllib.request.Request(
+                  "https://api.github.com"+path,
+                  headers={
+                      "Authorization":"Bearer "+os.environ["GH_TOKEN"],
+                      "Accept":"application/vnd.github+json",
+                      "User-Agent":"binary-profile"
+                  }
+              )
+              with urllib.request.urlopen(req,timeout=40) as res:
+                  return json.load(res)
+
+          profile = api("/users/"+USER)
+
+          repos = api("/users/"+USER+"/repos?per_page=100&type=owner&sort=updated")
+
+          repos = [
+              r for r in repos
+              if not r["fork"] and not r["private"]
+              and r["name"].lower()!=USER
+          ]
+
+          featured = [
+              "music-app-react",
+              "Secrets-manager",
+              "ZerodhaStockTrading_Platform01",
+              "GyaanSatra"
+          ]
+
+          repos.sort(
+              key=lambda r:(
+                  r["name"] in featured,
+                  r["stargazers_count"],
+                  r["updated_at"]
+              ),
+              reverse=True
+          )
+
+          repos = repos[:8]
+
+          # Fetch the current GitHub profile photo.
+
+          try:
+              req = urllib.request.Request(
+                  profile["avatar_url"],
+                  headers={"User-Agent":"binary-profile"}
+              )
+              with urllib.request.urlopen(req,timeout=30) as res:
+                  raw = res.read(4000001)
+
+              if len(raw)>4000000:
+                  raise ValueError("Avatar too large")
+
+              photo = ImageOps.fit(
+                  Image.open(io.BytesIO(raw)).convert("RGB"),
+                  (48,48)
+              )
+              pixels = list(photo.getdata())
+
+          except Exception:
+              try:
+                  photo = ImageOps.fit(
+                      Image.open("scripts/avatar-preview.png").convert("RGB"),
+                      (48,48)
+                  )
+                  pixels = list(photo.getdata())
+              except Exception:
+                  pixels = None
+
+          # Binary letter patterns.
+
+          GLYPHS = {
+              "A":["01110","11011","10001","11111","10001","10001","10001"],
+              "E":["11111","10000","10000","11110","10000","10000","11111"],
+              "J":["00111","00010","00010","00010","10010","10010","01100"],
+              "K":["10001","10010","10100","11000","10100","10010","10001"],
+              "P":["11110","10001","10001","11110","10000","10000","10000"],
+              "R":["11110","10001","10001","11110","10100","10010","10001"],
+              "S":["01111","10000","10000","01110","00001","00001","11110"],
+              "T":["11111","00100","00100","00100","00100","00100","00100"],
+              "U":["10001","10001","10001","10001","10001","10001","01110"]
+          }
+
+          def bits(p,cells,size):
+              groups = defaultdict(list)
+
+              for x,y,c,b,phase in cells:
+                  groups[(phase%6,c)].append((x,y,b))
+
+              for phase in range(6):
+                  for flip in (0,1):
+                      vals = "1;1;.12;.12;1" if not flip else "0;0;.88;.88;0"
+
+                      p.append(
+                          f'<g opacity="{1-flip}" font-family="{FONT}" font-size="{size}" font-weight="700">'
+                          f'<animate attributeName="opacity" values="{vals}" dur="6s" begin="-{phase}s" repeatCount="indefinite"/>'
+                      )
+
+                      for (ph,c),items in groups.items():
+                          if ph!=phase:
+                              continue
+
+                          xs = " ".join(f"{x:.1f}" for x,y,b in items)
+                          ys = " ".join(f"{y:.1f}" for x,y,b in items)
+                          digits = "".join(str(b^flip) for x,y,b in items)
+
+                          p.append(
+                              f'<text x="{xs}" y="{ys}" fill="{c}">{digits}</text>'
+                          )
+
+                      p.append("</g>")
+
+          def name_art(p,x,y,sx,sy,size):
+              cells = []
+              col = 0
+
+              for i,ch in enumerate("JASPREET KAUR"):
+                  if ch==" ":
+                      col+=3
+                      continue
+
+                  color = CYAN if i<8 else PURPLE
+
+                  for r,row in enumerate(GLYPHS[ch]):
+                      for j,b in enumerate(row):
+                          if b=="1":
+                              cells.append((
+                                  x+(col+j)*sx,
+                                  y+r*sy,
+                                  color,
+                                  (i+r+j)%2,
+                                  (col+j+r)//4
+                              ))
+
+                  col+=6
+
+              bits(p,cells,size)
+
+          # Transform your photo into animated binary digits.
+
+          def avatar(p,x,y,side):
+
+              if pixels is None:
+                  p.extend([
+                      circle(x+side/2,y+side/2,side/2,"#142438",PURPLE),
+                      text(x+side/2,y+side*.61,"JK",round(side*.4),CYAN,"middle",700)
+                  ])
+                  return
+
+              step = side/48
+              cells = []
+
+              for j in range(48):
+                  for i in range(48):
+
+                      if math.hypot(i-23.5,j-23.5)>23.3:
+                          continue
+
+                      r,g,b = pixels[j*48+i]
+
+                      color = "#%02x%02x%02x"%tuple(
+                          min(255,round((v*.9+a)/16)*16)
+                          for v,a in zip((r,g,b),(13,22,30))
+                      )
+
+                      px = x+i*step
+                      py = y+j*step
+
+                      p.append(
+                          f'<rect x="{px:.1f}" y="{py:.1f}" width="{step:.2f}" height="{step:.2f}" fill="{color}" opacity=".28"/>'
+                      )
+
+                      cells.append((
+                          px+step*.1,
+                          py+step*.9,
+                          color,
+                          (i+j+r//16)%2,
+                          j//4+i//8
+                      ))
+
+              bits(p,cells,round(step,2))
+
+          # =================================
+          # ANIMATED BINARY NAME HEADER
+          # =================================
+
+          p = base(610,189)+[
+              rect(22,23,4,143,CYAN),
+              text(42,31,"JASPREET KAUR  /  SOFTWARE DEVELOPER",12,"#a9c1d9",weight=700)
+          ]
+
+          name_art(p,40,59,7.2,9.6,9.2)
+
+          p.extend([
+              text(40,145,"Full Stack • Backend • Cloud & DevOps",17,"#e2e9f5"),
+              text(40,168,"Computer Science Engineering / India",12,"#a9c1d9")
+          ])
+
+          save("binary-header.svg",610,189,p)
+
+          # =================================
+          # ANIMATED BINARY PROFILE PHOTO
+          # =================================
+
+          p = base(340,370)+[
+              text(20,29,"PROFILE / BINARY PORTRAIT",12,CYAN,weight=700),
+              circle(170,165,124,"none","#637ba2")
+          ]
+
+          p.append('<circle cx="170" cy="165" r="124" fill="none" stroke="#82f5f5" stroke-width="2" pathLength="100" stroke-dasharray="8 92"><animateTransform attributeName="transform" type="rotate" from="0 170 165" to="360 170 165" dur="12s" repeatCount="indefinite"/></circle>')
+
+          avatar(p,62,57,216)
+
+          p.extend([
+              circle(170,165,108,"none",PURPLE),
+              '<defs><clipPath id="scan"><circle cx="170" cy="165" r="108"/></clipPath></defs><g clip-path="url(#scan)"><path d="M62 57H278" stroke="#82f5f5" opacity=".65"><animateTransform attributeName="transform" type="translate" values="0 0;0 216;0 0" dur="8s" repeatCount="indefinite"/></path></g>',
+              text(170,310,"Jaspreet Kaur",24,"#f4f7ff","middle",700),
+              text(170,337,"CSE • DEVELOPER",12,"#a9c1d9","middle")
+          ])
+
+          save("binary-portrait.svg",340,370,p)
+
+          # =================================
+          # ANIMATED DIGITAL SIGNATURE
+          # =================================
+
+          p = base(920,155)+[
+              text(25,28,"DIGITAL SIGNATURE / JASPREET KAUR",12,"#b5c5d9",weight=700)
+          ]
+
+          name_art(p,25,53,8,10,9.5)
+
+          p.append(text(25,137,"Creativity × logic",13,"#a9c1d9"))
+
+          p.append(text(660,30,"UTF-8 ENCODING",12,PURPLE,weight=700))
+
+          vals = [f"{ord(c):08b}" for c in "JASPREET KAUR"]
+
+          for i in range(0,len(vals),4):
+              p.append(text(
+                  660,55+i//4*20,
+                  " ".join(vals[i:i+4]),
+                  11
+              ))
+
+          save("binary-signature.svg",920,155,p)
+
+          # =================================
+          # ANIMATED REPOSITORY CONNECTION GRAPH
+          # =================================
+
+          colors = {
+              "JavaScript":"#f1db72",
+              "CSS":PURPLE,
+              "TypeScript":"#79aaff",
+              "HTML":"#ff9f87",
+              "Python":"#8bd8ff"
+          }
+
+          coords = [
+              (220,155),
+              (460,143),
+              (700,155),
+              (788,298),
+              (700,454),
+              (460,468),
+              (220,454),
+              (132,298)
+          ]
+
+          p = base(920,630)+[
+              text(25,32,"REPOSITORY CONSTELLATION",19,weight=700),
+              text(895,32,f"{len(repos)} PUBLIC REPOS",12,"#a9c1d9","end")
+          ]
+
+          p.append('<ellipse cx="460" cy="304" rx="328" ry="176" fill="none" stroke="#52678c" stroke-dasharray="2 8"/>')
+
+          def packet(path,color,delay):
+              return f'<g opacity="0"><rect x="-12" y="-8" width="24" height="16" rx="5" fill="#122337" stroke="{color}"/>{text(0,4,"01",11,color,"middle",700)}<animateMotion path="{path}" dur="6s" begin="{delay}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" dur="6s" begin="{delay}s" repeatCount="indefinite"/></g>'
+
+          for i,r in enumerate(repos):
+
+              x,y = coords[i]
+
+              for j,s in enumerate(repos[:i]):
+
+                  same = (
+                      bool(r.get("language") and r["language"]==s.get("language"))
+                      or bool(set(r.get("topics",[])) & set(s.get("topics",[])))
+                  )
+
+                  if same:
+                      x2,y2 = coords[j]
+
+                      p.append(
+                          f'<path d="M{x} {y} Q{(x+x2)/2} {(y+y2)/2-70} {x2} {y2}" fill="none" stroke="#8192bf" stroke-dasharray="5 7" opacity=".48"/>'
+                      )
+
+              color = colors.get(r.get("language"),"#91a8c8")
+
+              path = f"M460 304 Q{(460+x)/2+24} {(304+y)/2} {x} {y}"
+
+              p.append(
+                  f'<path d="{path}" fill="none" stroke="{color}" stroke-width="1.5" opacity=".7"/>'
+              )
+
+              p.append(packet(path,color,round(i*.6,1)))
+
+          p.extend([
+              circle(460,304,91,"#101b2c",PURPLE),
+              circle(460,304,84,"none",CYAN)
+          ])
+
+          avatar(p,388,232,144)
+
+          p.extend([
+              text(460,402,"JASPREET KAUR",13,CYAN,"middle",700),
+              text(460,420,"@"+USER,11,"#a9c1d9","middle")
+          ])
+
+          for i,r in enumerate(repos):
+
+              x,y = coords[i]
+
+              color = colors.get(r.get("language"),"#91a8c8")
+
+              rad = min(32,14+math.sqrt(r["stargazers_count"])*5)
+
+              p.append(
+                  f'<circle cx="{x}" cy="{y}" r="{rad+6}" fill="none" stroke="{color}"><animate attributeName="opacity" values=".8;.1;.8" dur="4s" repeatCount="indefinite"/></circle>'
+              )
+
+              p.extend([
+                  circle(x,y,rad,"#15283b",color),
+                  text(x,y+4,"01" if i%2==0 else "10",12,color,"middle",700)
+              ])
+
+              yy = y-rad-57 if i<3 else y+rad+12
+
+              label = r["name"]
+
+              label = label[:22]+"…" if len(label)>23 else label
+
+              p.extend([
+                  rect(x-98,yy,196,45,"#142033","#415675"),
+                  text(x,yy+18,label,12,"#f0f5ff","middle",700),
+                  text(x,yy+35,f'{r.get("language") or "Other"} • ★ {r["stargazers_count"]}',10,color,"middle")
+              ])
+
+          p.extend([
+              text(26,594,"Solid: owned repository • Dashed: shared language / topic",12,"#b5c7de"),
+              text(26,614,"Node size reflects public stars",12,"#b5c7de")
+          ])
+
+          save("binary-constellation.svg",920,630,p)
+
+          # =================================
+          # CUSTOM SOCIAL MEDIA BUTTONS
+          # =================================
+
+          for slug,label,color in [
+              ("github","GitHub",PURPLE),
+              ("linkedin","LinkedIn","#79b9ff"),
+              ("email","Email","#ffa7c7"),
+              ("portfolio","Portfolio","#82e6b9")
+          ]:
+
+              save(
+                  "link-"+slug+".svg",
+                  132,44,
+                  [
+                      rect(1,1,130,42,"#151e30","#435372"),
+                      rect(1,1,4,42,color),
+                      text(15,27,label,15,"#f0f5ff",weight=700),
+                      text(116,27,"›",19,color,"end")
+                  ]
+              )
+
+          # =================================
+          # INSTALL AND FORMAT THE README
+          # =================================
+
+          if os.getenv("INSTALL_README","").lower()=="true":
+
+              readme = """<table width="100%">
+          <tr>
+          <td width="67%">
+          <img src="./assets/binary-header.svg" width="100%" alt="Animated binary name"/>
+          </td>
+          <td width="33%" align="right">
+          <a href="https://github.com/jaspreetkaur031"><img src="./assets/link-github.svg" width="115" alt="GitHub"/></a>
+          <a href="https://www.linkedin.com/in/jaspreetkaurb031/"><img src="./assets/link-linkedin.svg" width="115" alt="LinkedIn"/></a>
+          <br/>
+          <a href="mailto:jaspreetkaur031@gmail.com"><img src="./assets/link-email.svg" width="115" alt="Email"/></a>
+          <a href="https://devfoliox.vercel.app/"><img src="./assets/link-portfolio.svg" width="115" alt="Portfolio"/></a>
+          </td>
+          </tr>
+          </table>
+
+          <table width="100%">
+          <tr>
+          <td width="65%">
+          <h2>Hey, I'm Jaspreet Kaur 👋</h2>
+          <p>I'm a Computer Science Engineering student and developer from India who enjoys building practical software products and understanding how things work behind the scenes.</p>
+          <p>I work across frontend and backend development, with an interest in scalable APIs, databases, cloud infrastructure and DevOps.</p>
+          <p>I believe in learning by building, improving through experimentation and writing software that solves real problems.</p>
+          <ul>
+          <li>🎓 B.Tech in Computer Science Engineering</li>
+          <li>💻 Interested in Full Stack &amp; Backend Engineering</li>
+          <li>☁️ Exploring AWS, Linux, Docker and DevOps</li>
+          <li>🔧 Enjoy building end-to-end applications</li>
+          <li>📚 Practising Data Structures &amp; Algorithms</li>
+          <li>🚀 Always learning something new</li>
+          </ul>
+          </td>
+          <td width="35%" align="center">
+          <img src="./assets/binary-portrait.svg" width="300" alt="Animated binary portrait"/>
+          </td>
+          </tr>
+          </table>
+
+          <hr/>
+
+          <p align="center">
+          <img src="./assets/binary-signature.svg" width="100%" alt="Binary signature"/>
+          </p>
+
+          <h2 align="center">⚡ TECHNOLOGY ARSENAL</h2>
+
+          <h3 align="center">Languages</h3>
+          <p align="center"><img src="https://skillicons.dev/icons?i=cpp,js,java,html,css&amp;theme=dark"/></p>
+
+          <h3 align="center">Frontend</h3>
+          <p align="center"><img src="https://skillicons.dev/icons?i=react,vite,tailwind&amp;theme=dark"/></p>
+
+          <h3 align="center">Backend &amp; Databases</h3>
+          <p align="center"><img src="https://skillicons.dev/icons?i=nodejs,express,postgres,mongodb,mysql,supabase&amp;theme=dark"/></p>
+
+          <h3 align="center">Cloud, DevOps &amp; Tools</h3>
+          <p align="center"><img src="https://skillicons.dev/icons?i=linux,docker,aws,bash,git,github,vscode,postman&amp;theme=dark"/></p>
+
+          <hr/>
+
+          <h2 align="center">🚀 FEATURED PROJECTS</h2>
+          """
+
+              projects = [
+                  (
+                      "MIRACULOUS — Music Streaming Platform",
+                      "music-app-react",
+                      "https://miraculous-musiclistening-site.netlify.app/discover",
+                      "Music discovery, artists and albums, playback controls and responsive UI.",
+                      "React · JavaScript · CSS"
+                  ),
+                  (
+                      "VAULTFLOW — Zero-Knowledge Secrets Manager",
+                      "Secrets-manager",
+                      "https://zero-vaultix.vercel.app/",
+                      "Client-side AES-256-GCM encryption, environment management, versioning, drift detection and audit logs.",
+                      "React · Node.js · Supabase · PostgreSQL · Web Crypto API"
+                  ),
+                  (
+                      "ZERODHA — Stock Trading Platform",
+                      "ZerodhaStockTrading_Platform01",
+                      "https://zerodha-stock-marketing-platform.netlify.app/",
+                      "Authentication, holdings, positions, order management, portfolio dashboard and charts.",
+                      "React · Node.js · Express · MongoDB · Chart.js"
+                  ),
+                  (
+                      "GYAANSATRA — E-Learning Management Platform",
+                      "GyaanSatra",
+                      "",
+                      "Role-based access, course creation, enrollment, progress tracking, REST APIs and video streaming.",
+                      "React · Node.js · Express · PostgreSQL"
+                  )
+              ]
+
+              for title,repo,live,desc,stack in projects:
+
+                  readme += f'<h3>{esc(title)}</h3>\n<p>{esc(desc)}</p>\n<p><strong>Technologies:</strong> {esc(stack)}</p>\n<p><a href="https://github.com/{USER}/{repo}">View source</a>'
+
+                  if live:
+                      readme += f' · <a href="{live}">Live demo</a>'
+
+                  readme += "</p>\n"
+
+              readme += """
+          <hr/>
+
+          <h2 align="center">🗺️ PROJECT UNIVERSE</h2>
+
+          <p align="center"><img src="./assets/binary-constellation.svg" width="100%" alt="Animated repository connection graph"/></p>
+
+          <p align="center"><a href="https://github.com/jaspreetkaur031?tab=repositories">Explore all repositories</a></p>
+
+          <hr/>
+
+          <h2 align="center">📊 GITHUB ANALYTICS</h2>
+
+          <p align="center">
+          <img height="165" src="https://github-readme-stats.vercel.app/api?username=jaspreetkaur031&amp;show_icons=true&amp;theme=tokyonight"/>
+          <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=jaspreetkaur031&amp;layout=compact&amp;theme=tokyonight"/>
+          </p>
+
+          <p align="center"><img src="https://streak-stats.demolab.com/?user=jaspreetkaur031&amp;theme=tokyonight" width="70%"/></p>
+
+          <h2 align="center">🌌 CONTRIBUTION GALAXY</h2>
+
+          <p align="center"><img src="https://github-readme-activity-graph.vercel.app/graph?username=jaspreetkaur031&amp;theme=tokyo-night" width="100%"/></p>
+
+          <p align="center"><img src="https://raw.githubusercontent.com/jaspreetkaur031/jaspreetkaur031/output/github-contribution-grid-snake-dark.svg" width="100%"/></p>
+
+          <h2 align="center">🤝 LET'S CONNECT</h2>
+
+          <p align="center">Build with purpose. Learn without limits. Ship with confidence.</p>
+
+          <p align="center">
+          <a href="https://www.linkedin.com/in/jaspreetkaurb031/">LinkedIn</a> ·
+          <a href="https://devfoliox.vercel.app/">Portfolio</a> ·
+          <a href="mailto:jaspreetkaur031@gmail.com">Email</a>
+          </p>
+          """
+
+              if (A/"projects.svg").is_file():
+                  marker = '<p align="center"><img src="./assets/binary-constellation.svg"'
+                  readme = readme.replace(
+                      marker,
+                      '<p align="center"><img src="./assets/projects.svg" width="100%" alt="Featured projects"/></p>\n'+marker
+                  )
+
+              if (A/"journey.svg").is_file():
+                  marker = '<h2 align="center">📊 GITHUB ANALYTICS</h2>'
+                  readme = readme.replace(
+                      marker,
+                      '<h2 align="center">⌨️ ENGINEERING JOURNEY</h2>\n<p align="center"><img src="./assets/journey.svg" width="100%" alt="Engineering journey"/></p>\n'+marker
+                  )
+
+              marker = "<h2 align=\"center\">🤝 LET'S CONNECT</h2>"
+
+              readme = readme.replace(
+                  marker,
+                  '<h2 align="center">🏆 GITHUB ACHIEVEMENTS</h2>\n<p align="center"><img src="https://github-profile-trophy.vercel.app/?username=jaspreetkaur031&amp;theme=discord&amp;no-frame=true&amp;no-bg=true" width="100%"/></p>\n'+marker
+              )
+
+              Path("README.md").write_text(readme,encoding="utf-8")
+
+          print("Binary profile assets generated successfully.")
+          PY
+
+      - name: Commit profile art
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add assets/binary-*.svg assets/link-*.svg README.md
+
+          if git diff --cached --quiet; then
+            echo "Nothing to update."
+          else
+            git commit -m "Refresh original binary profile artwork"
+            git push
+          fi
