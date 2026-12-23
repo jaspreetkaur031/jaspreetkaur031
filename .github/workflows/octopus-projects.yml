@@ -1,0 +1,459 @@
+name: Animated octopus projects
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/octopus-projects.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binary-profile-art
+  cancel-in-progress: false
+
+jobs:
+  create-octopus:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate octopus project showcase
+        run: |
+          python3 - <<'PY'
+          import html, math, re, textwrap
+          from pathlib import Path
+
+          # ADD FUTURE PROJECTS HERE
+          PROJECTS = [
+              dict(
+                   name="Miraculous",
+                   subtitle="Music streaming platform",
+                   desc="Music discovery, artists, albums and playback controls.",
+                   tech="React · JavaScript · CSS",
+                   repo="music-app-react",
+                   demo="https://miraculous-musiclistening-site.netlify.app/discover",
+                   color="#68e9ee",
+                   icon="music"
+              ),
+              dict(
+                   name="VaultFlow",
+                   subtitle="Zero-knowledge secrets manager",
+                   desc="Encrypted secrets, environment versioning and audit logs.",
+                   tech="React · Node.js · Supabase · PostgreSQL · Web Crypto API",
+                   repo="Secrets-manager",
+                   demo="https://zero-vaultix.vercel.app/",
+                   color="#c7a9ff",
+                   icon="lock"
+              ),
+              dict(
+                   name="Zerodha",
+                   subtitle="Stock trading platform",
+                   desc="Orders, holdings, portfolio dashboard and financial charts.",
+                   tech="React · Node.js · Express · MongoDB · Chart.js",
+                   repo="ZerodhaStockTrading_Platform01",
+                   demo="https://zerodha-stock-marketing-platform.netlify.app/",
+                   color="#89e6b3",
+                   icon="chart"
+              ),
+              dict(
+                   name="GyaanSatra",
+                   subtitle="E-learning management platform",
+                   desc="Courses, roles, enrollment, REST APIs and video streaming.",
+                   tech="React · Node.js · Express · PostgreSQL",
+                   repo="GyaanSatra",
+                   demo="",
+                   color="#ffc28e",
+                   icon="book"
+              )
+          ]
+
+          ASSETS = Path("assets")
+          ASSETS.mkdir(exist_ok=True)
+
+          USER = "jaspreetkaur031"
+          W = 1120
+          CARD_W, CARD_H = 330, 166
+
+          def esc(s):
+              return html.escape(str(s), quote=True)
+
+          def txt(x,y,value,size=15,color="#e9effa",weight=400,anchor="start"):
+              return (
+                  f'<text x="{x}" y="{y}" fill="{color}" '
+                  f'font-family="Arial, Helvetica, sans-serif" font-size="{size}" '
+                  f'font-weight="{weight}" text-anchor="{anchor}">{esc(value)}</text>'
+              )
+
+          def lines(s,width,max_lines):
+              result = textwrap.wrap(
+                  s,
+                  width=width,
+                  break_long_words=True
+              )
+              if len(result)>max_lines:
+                  result = result[:max_lines]
+                  result[-1] = result[-1][:width-1].rstrip()+"…"
+              return result
+
+          def rect(x,y,w,h,r,fill,stroke="none"):
+              return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}"/>'
+
+          def circle(x,y,r,fill,stroke="none"):
+              return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}"/>'
+
+          # CUSTOM PROJECT ICONS
+
+          def icon(kind,x,y,color):
+
+              shapes = {
+                  "music": '<path d="M-5 10V-9L12-13V6M-5-5 12-9"/><ellipse cx="-11" cy="10" rx="6" ry="4"/><ellipse cx="6" cy="6" rx="6" ry="4"/>',
+                  "lock": '<rect x="-12" y="-3" width="24" height="18" rx="4"/><path d="M-8-3V-9a8 8 0 0116 0v6M0 4V9"/>',
+                  "chart": '<path d="M-14-12V13H15M-10 5l7-9 6 4 10-12M8-12h5v5"/>',
+                  "book": '<path d="M0-9c-6-5-11-5-16-3v22c6-2 11-1 16 3 5-4 10-5 16-3v-22C11-14 6-14 0-9zM0-9v22"/>',
+                  "code": '<path d="M-6-8l-9 8 9 8M6-8l9 8-9 8M3-13l-6 26"/>'
+              }
+
+              return (
+                  f'<g transform="translate({x} {y})" stroke="{color}" '
+                  'fill="none" stroke-width="2.4" stroke-linecap="round" '
+                  'stroke-linejoin="round">'
+                  +shapes.get(kind,shapes["code"])
+                  +'</g>'
+              )
+
+          # ANIMATED TENTACLES
+
+          def arm(path1,path2,phase):
+
+              animation = (
+                  f'<animate attributeName="d" values="{path1};{path2};{path1}" '
+                  f'dur="{4.8+phase*.17:.2f}s" begin="-{phase*.47:.2f}s" repeatCount="indefinite"/>'
+              )
+
+              out = []
+
+              for width,color,extra in [
+                  (31,"#33265f",""),
+                  (25,"url(#tentacle)",""),
+                  (5,"#d5c1ff",' stroke-dasharray="1 15" opacity=".68"')
+              ]:
+
+                  out.append(
+                      f'<path d="{path1}" stroke="{color}" fill="none" stroke-width="{width}" stroke-linecap="round"{extra}>{animation}</path>'
+                  )
+
+              return out
+
+          # PROJECT CARDS
+
+          def card(project,x,y):
+
+              c = project["color"]
+
+              out = [
+                  rect(x,y,CARD_W,CARD_H,17,"#111c30","#405374"),
+                  rect(x+1,y+1,5,CARD_H-2,2,c),
+                  circle(x+CARD_W-35,y+36,23,"#202b45",c),
+                  icon(project.get("icon","code"),x+CARD_W-35,y+36,c),
+                  txt(x+18,y+35,lines(project["name"],20,1)[0],23,c,700),
+                  txt(x+18,y+58,lines(project["subtitle"],34,1)[0],13,"#ecf2fb",600)
+              ]
+
+              for i,line in enumerate(lines(project["desc"],43,2)):
+                  out.append(
+                      txt(x+18,y+86+i*19,line,14,"#bfcede")
+                  )
+
+              out.append(
+                  f'<path d="M{x+18} {y+119}H{x+CARD_W-18}" stroke="#344761"/>'
+              )
+
+              for i,line in enumerate(lines(project["tech"],44,2)):
+                  out.append(
+                      txt(x+18,y+140+i*15,line,12,"#acbdd6",600)
+                  )
+
+              return out
+
+          # GENERATE OCTOPUS
+
+          def draw_octopus(items,number):
+
+              left = items[:(len(items)+1)//2]
+              right = items[(len(items)+1)//2:]
+
+              rows = max(len(left),len(right),1)
+              H = max(600,rows*202+120)
+
+              cx,cy = W/2,H/2-35
+
+              p = [
+                  '<defs>'
+                  '<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101a2b"/><stop offset="1" stop-color="#221932"/></linearGradient>'
+                  '<linearGradient id="tentacle" x2=".7" y2="1"><stop stop-color="#bba1ff"/><stop offset=".55" stop-color="#9277dc"/><stop offset="1" stop-color="#6654ae"/></linearGradient>'
+                  '<radialGradient id="skin" cx=".3" cy=".2" r=".95"><stop stop-color="#d7c6ff"/><stop offset=".55" stop-color="#9f85eb"/><stop offset="1" stop-color="#6854b0"/></radialGradient>'
+                  '<radialGradient id="halo"><stop stop-color="#6f56d5" stop-opacity=".3"/><stop offset="1" stop-color="#6f56d5" stop-opacity="0"/></radialGradient>'
+                  '<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#9db2dd" opacity=".18"/></pattern>'
+                  '</defs>',
+                  rect(1,1,W-2,H-2,18,"url(#bg)","#39506d"),
+                  rect(2,2,W-4,H-4,18,"url(#dots)"),
+                  f'<ellipse cx="{cx}" cy="{cy}" rx="280" ry="{H*.46}" fill="url(#halo)"/>',
+                  txt(25,37,"PROJECT OCTOPUS",19,"#f1f4ff",700),
+                  txt(W-25,37,f"{len(items)} PROJECTS",13,"#b5c5df",600,"end"),
+                  f'<path d="M25 51H{W-25}" stroke="#415169"/>'
+              ]
+
+              cards = []
+
+              # Four arms on each side.
+
+              for side,bank in [(-1,left),(1,right)]:
+
+                  for i in range(4):
+
+                      sx = cx+side*(55+i*12)
+                      sy = cy+59+i*4
+
+                      if i<len(bank):
+
+                          project = bank[i]
+
+                          x = 26 if side==-1 else W-26-CARD_W
+
+                          y = (H-CARD_H)/2 if len(bank)==1 else 78+i*(H-156-CARD_H)/(len(bank)-1)
+
+                          tx = x+CARD_W+4 if side==-1 else x-4
+                          ty = y+CARD_H/2
+
+                          d1 = f"M{sx} {sy} C{cx+side*150} {cy+105}, {tx-side*50} {ty+38}, {tx} {ty}"
+
+                          d2 = f"M{sx} {sy} C{cx+side*152} {cy+75}, {tx-side*42} {ty-34}, {tx} {ty}"
+
+                          p += arm(
+                              d1,d2,
+                              i+(0 if side==-1 else 4)
+                          )
+
+                          cards.append((project,x,y,tx,ty))
+
+                      else:
+
+                          e = i-len(bank)
+
+                          tx = cx+side*(70+e*47)
+                          ty = min(H-40,cy+172+e*30)
+
+                          d1 = f"M{sx} {sy} C{cx+side*(90+e*44)} {cy+126}, {tx+side*30} {ty+35}, {tx} {ty}"
+
+                          d2 = f"M{sx} {sy} C{cx+side*(100+e*41)} {cy+140}, {tx+side*22} {ty+24}, {tx-side*8} {ty-14}"
+
+                          p += arm(
+                              d1,d2,
+                              i+(0 if side==-1 else 4)
+                          )
+
+              for project,x,y,tx,ty in cards:
+
+                  p += card(project,x,y)
+
+                  p.append(
+                      f'<circle cx="{tx}" cy="{ty}" r="4.5" fill="{project["color"]}"><animate attributeName="opacity" values="1;.45;1" dur="3.4s" repeatCount="indefinite"/></circle>'
+                  )
+
+              # OCTOPUS HEAD AND FLOATING ANIMATION
+
+              p.append(
+                  '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0;0 4;0 0" dur="6s" repeatCount="indefinite"/>'
+              )
+
+              p.append(
+                  f'<path d="M{cx-105} {cy+47} C{cx-126} {cy+3} {cx-112} {cy-91} {cx-65} {cy-119} C{cx-26} {cy-145} {cx+50} {cy-144} {cx+91} {cy-100} C{cx+118} {cy-71} {cx+126} {cy+11} {cx+103} {cy+49} C{cx+77} {cy+85} {cx-77} {cy+85} {cx-105} {cy+47}Z" fill="url(#skin)" stroke="#594497" stroke-width="3"/>'
+              )
+
+              p.append(
+                  f'<ellipse cx="{cx-38}" cy="{cy-100}" rx="37" ry="15" transform="rotate(-15 {cx-38} {cy-100})" fill="#f2eaff" opacity=".28"/>'
+              )
+
+              # BLINKING EYES
+
+              for ex in (cx-40,cx+40):
+
+                  p.append(
+                      f'<ellipse cx="{ex}" cy="{cy-19}" rx="24" ry="28" fill="#f8f4ff"><animate attributeName="ry" values="28;28;2;28;28" keyTimes="0;.43;.46;.49;1" dur="7s" repeatCount="indefinite"/></ellipse>'
+                  )
+
+                  p.append(
+                      f'<ellipse cx="{ex+3}" cy="{cy-16}" rx="12" ry="17" fill="#17233d"><animate attributeName="ry" values="17;17;1;17;17" keyTimes="0;.43;.46;.49;1" dur="7s" repeatCount="indefinite"/></ellipse>'
+                  )
+
+                  p.append(circle(ex+7,cy-22,4,"#ffffff"))
+
+              # SMILE AND CHEEKS
+
+              p.append(
+                  f'<path d="M{cx-19} {cy+24} Q{cx} {cy+44} {cx+19} {cy+24}" stroke="#382659" stroke-width="4" fill="none" stroke-linecap="round"/>'
+              )
+
+              p.append(
+                  f'<ellipse cx="{cx-77}" cy="{cy+13}" rx="14" ry="7" fill="#f3a5d8" opacity=".65"/>'
+              )
+
+              p.append(
+                  f'<ellipse cx="{cx+77}" cy="{cy+13}" rx="14" ry="7" fill="#f3a5d8" opacity=".65"/>'
+              )
+
+              # DEVELOPER CODE SYMBOL
+
+              p.append(
+                  f'<path d="M{cx-21} {cy-66}l-13 13 13 13m42-26 13 13-13 13m-15-28-11 31" stroke="#f3eaff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+              )
+
+              p.append('</g>')
+
+              svg = (
+                  f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">'
+                  '<title>Animated octopus holding featured projects</title>'
+                  +''.join(p)
+                  +'</svg>'
+              )
+
+              filename = f"octopus-projects-{number}.svg"
+
+              (ASSETS/filename).write_text(
+                  svg,
+                  encoding="utf-8"
+              )
+
+              return filename
+
+          # AUTOMATICALLY SUPPORT ADDITIONAL PROJECTS
+
+          if not PROJECTS:
+              raise ValueError("Add at least one project to PROJECTS.")
+
+          images = []
+
+          for start in range(0,len(PROJECTS),8):
+
+              images.append(
+                  draw_octopus(
+                      PROJECTS[start:start+8],
+                      start//8+1
+                  )
+              )
+
+          # UPDATE ONLY THE FEATURED PROJECTS SECTION
+
+          start_marker = "<!-- OCTOPUS_PROJECTS_START -->"
+          end_marker = "<!-- OCTOPUS_PROJECTS_END -->"
+
+          section = [
+              start_marker,
+              '<h2 align="center">🐙 FEATURED PROJECTS</h2>'
+          ]
+
+          for name in images:
+
+              section.append(
+                  f'<p align="center"><img src="./assets/{name}" width="100%" alt="Animated octopus holding project cards"/></p>'
+              )
+
+          # CLICKABLE SOURCE AND LIVE DEMO LINKS
+
+          section.append('<p align="center">')
+
+          for project in PROJECTS:
+
+              section.append(
+                  f'<b>{esc(project["name"])}</b> · <a href="https://github.com/{USER}/{esc(project["repo"])}">Source</a>'
+                  + (
+                      f' · <a href="{esc(project["demo"])}">Live demo</a>'
+                      if project.get("demo") else ""
+                  )
+                  +"<br/>"
+              )
+
+          section.extend([
+              "</p>",
+              end_marker,
+              "<hr/>",
+              ""
+          ])
+
+          replacement = "\n".join(section)+"\n"
+
+          file = Path("README.md")
+          readme = file.read_text(encoding="utf-8")
+
+          if start_marker in readme and end_marker in readme:
+
+              a = readme.index(start_marker)
+
+              b = readme.index(
+                  end_marker,a
+              )+len(end_marker)
+
+              tail = readme[b:]
+
+              tail = re.sub(
+                  r'^\s*<hr\s*/?>\s*',
+                  '',
+                  tail,
+                  count=1
+              )
+
+              readme = readme[:a]+replacement+tail
+
+          else:
+
+              a = re.search(
+                  r'<h2\b[^>]*>[^<]*FEATURED PROJECTS\s*</h2>',
+                  readme,
+                  re.I
+              )
+
+              b = re.search(
+                  r'<h2\b[^>]*>[^<]*PROJECT UNIVERSE\s*</h2>',
+                  readme,
+                  re.I
+              )
+
+              if not a or not b or b.start()<=a.start():
+
+                  raise RuntimeError(
+                      "Featured Projects section not found. No README changes made."
+                  )
+
+              readme = (
+                  readme[:a.start()]
+                  +replacement
+                  +readme[b.start():]
+              )
+
+          file.write_text(
+              readme,
+              encoding="utf-8"
+          )
+
+          print(
+              f"Generated {len(images)} octopus panel(s), with {len(PROJECTS)} projects."
+          )
+          PY
+
+      - name: Commit showcase
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md assets/octopus-projects-*.svg
+
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Update animated octopus project showcase"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push
+          fi
