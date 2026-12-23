@@ -1,169 +1,28 @@
-<div align="center">
+<a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=header_image&amp;utm_content=jaspreetkaur031"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/map-graph?username=jaspreetkaur031&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F184952054%3Fu%3Dfbea5e48072d71d442efbfbcd1cb3e915d98a195%26v%3D4&mode=light&v=2026-11-11" />
+  <img src="https://www.gitskins.com/api/section/map-graph?username=jaspreetkaur031&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F184952054%3Fu%3Dfbea5e48072d71d442efbfbcd1cb3e915d98a195%26v%3D4&mode=dark&v=2026-11-11" width="100%" alt="A map of Jaspreet kaur's projects" />
+</picture></a>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6A5ACD,100:F75C7E&height=180&section=header&text=Jaspreet%20Kaur&fontSize=42&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Full%20Stack%20Developer%20%C2%B7%20Problem%20Solver%20%C2%B7%20Serial%20Experimenter&descSize=16&descAlignY=58" width="100%" alt="header banner" />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/map-legend?username=jaspreetkaur031&mode=light&v=2026-11-11" />
+  <img src="https://www.gitskins.com/api/section/map-legend?username=jaspreetkaur031&mode=dark&v=2026-11-11" width="100%" alt="Languages on the map" />
+</picture>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=2800&pause=500&color=F75C7E&center=true&vCenter=true&width=650&lines=const+me+%3D+%7B+curious%3A+true+%7D%3B;800%2B+DSA+problems+solved;I+break+things+on+purpose+to+learn;Currently+shipping+something+new" alt="Typing SVG" />
+<a href="https://github.com/jaspreetkaur031">GitHub</a>
 
-<br />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/atlas-about?username=jaspreetkaur031&mode=light&v=2026-11-11" />
+  <img src="https://www.gitskins.com/api/section/atlas-about?username=jaspreetkaur031&mode=dark&v=2026-11-11" width="100%" alt="About Jaspreet kaur: Open-source maintainer" />
+</picture>
 
-<!-- <img src="https://komarev.com/ghpvc/?username=jaspreetkaur031&label=Profile%20views&color=F75C7E&style=flat" alt="profile views" />
-&nbsp;
-<img src="https://img.shields.io/github/followers/jaspreetkaur031?label=Followers&style=flat&color=F75C7E" alt="followers" /> -->
+### Up close
 
-</div>
+<a href="https://github.com/jaspreetkaur031/music-app-react"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=0&r=music-app-react&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=0&r=music-app-react&mode=dark&v=2026-11-11" width="49%" alt="music-app-react: interactive ui music app using react js:  https://miraculous-musiclistening-site.netlify.app/" /></picture></a> <a href="https://zero-vaultix.vercel.app"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=1&r=Secrets-manager&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=1&r=Secrets-manager&mode=dark&v=2026-11-11" width="49%" alt="Secrets-manager: The Zero-Knowledge, Multi-Environment Secrets Manager &amp; Injector SDK" /></picture></a>
+<a href="https://zerodha-stock-marketing-platform.netlify.app/"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=2&r=ZerodhaStockTrading_Platform01&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=2&r=ZerodhaStockTrading_Platform01&mode=dark&v=2026-11-11" width="49%" alt="ZerodhaStockTrading_Platform01: Zerodha - &gt; Stock Marketing Platform" /></picture></a> <a href="https://github.com/Deepaksingh1227/GyaanSatra"><picture><source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=3&r=GyaanSatra&mode=light&v=2026-11-11" /><img src="https://www.gitskins.com/api/section/map-card?username=jaspreetkaur031&i=3&r=GyaanSatra&mode=dark&v=2026-11-11" width="49%" alt="GyaanSatra: " /></picture></a>
 
-<br />
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/atlas-log?username=jaspreetkaur031&mode=light&v=2026-11-11" />
+  <img src="https://www.gitskins.com/api/section/atlas-log?username=jaspreetkaur031&mode=dark&v=2026-11-11" width="100%" alt="The last 26 weeks of contributions, the streak and the year" />
+</picture>
 
-## 👩‍💻 About Me
-
-I like taking things apart to see how they work, then rebuilding them slightly weirder and better. Most of what I know came from breaking something at 2am and refusing to sleep until it worked again.
-
-```ts
-const jaspreet = {
-  role: "Full Stack Developer",
-  education: "B.Tech CSE",
-  dsa: "600+ problems, mostly solved out of stubbornness",
-  approach: "build it, break it, understand it, rebuild it better",
-  funFact: "turns coffee ☕ into code 💻, and bugs into blog posts",
-};
-```
-
-- 🎓 B.Tech CSE student
-- 🧠 600+ DSA problems solved
-- 🛠️ Full-stack, end to end — auth, DBs, APIs, deployment, the whole mess
-- 🧪 Side-projects are experiments; half fail on purpose, that's the point
-- ⚡ Obsessed with software that's fast, scalable, and doesn't make users think
-
-<br />
-
-## 🛠️ Tech Stack
-
-<div align="center">
-
-![](https://skillicons.dev/icons?i=html,css,js,react,redux,nodejs,express,mongodb,postgres,git,github,vscode,docker,figma&theme=dark)
-
-</div>
-
-<br />
-
-## 🚀 Featured Projects
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🎯 CodeRound — Coding Assessment Platform
-Full-stack coding-assessment platform with a Monaco editor and a real sandboxed judge — submissions run and compile inside isolated Docker containers, queued through Redis/BullMQ.
-
-**Stack:** React · Express · PostgreSQL · Redis · Docker
-
-[💻 Repo](https://github.com/jaspreetkaur031/coding_Test_Platform)
-
-</td>
-<td width="50%" valign="top">
-
-### 🔐 Secrets Manager
-Secure credential-management tool with encrypted storage and authentication.
-
-**Stack:** Node.js · Express · Encryption
-
-[🔗 Live Demo](https://zero-vaultix.vercel.app/) · [💻 Repo](https://github.com/jaspreetkaur031/Secrets-manager)
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 📈 Zerodha Trading Platform
-Full-stack stock trading platform — auth, portfolio management, live order tracking.
-
-**Stack:** React · Node.js · REST APIs
-
-[🔗 Live Demo](https://zerodha-stock-marketing-platform.netlify.app/) · [💻 Repo](https://github.com/jaspreetkaur031/ZerodhaStockTrading_Platform01)
-
-</td>
-<td width="50%" valign="top">
-
-### 🎵 Music Streaming App
-React + Redux music platform wired into external APIs.
-
-**Stack:** React · Redux · External APIs
-
-[🔗 Live Demo](https://miraculous-musiclistening-site.netlify.app/) · [💻 Repo](https://github.com/jaspreetkaur031/music-app-react)
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎓 GyaanSatra
-Educational learning platform built during a 6-month internship.
-
-**Stack:** JavaScript · Full Stack
-
-[🔗 Live Demo](https://evispheretech.netlify.app/) · [💻 Repo](https://github.com/jaspreetkaur031/GyaanSatra)
-
-</td>
-<td width="50%" valign="top">
-
-</td>
-</tr>
-</table>
-
-> 💡 **Pinned repos on my profile** are kept separate from this list — check them out [here](https://github.com/jaspreetkaur031?tab=repositories) for what I'm actively working on right now.
-
-<br />
-
-## 📊 GitHub in 3D
-
-<div align="center">
-
-[![](https://raw.githubusercontent.com/jaspreetkaur031/jaspreetkaur031/main/profile-3d-contrib/profile-night-rainbow.svg)](https://raw.githubusercontent.com/jaspreetkaur031/jaspreetkaur031/main/profile-3d-contrib/profile-night-rainbow.svg)
-
-*An isometric, animated view of my contribution graph — set up via GitHub Action.*
-
-</div>
-
-<br />
-
-## 🐍 Contribution Snake
-
-<div align="center">
-
-[![snake eating contribution graph](https://raw.githubusercontent.com/jaspreetkaur031/jaspreetkaur031/output/github-contribution-grid-snake.svg)](https://raw.githubusercontent.com/jaspreetkaur031/jaspreetkaur031/output/github-contribution-grid-snake.svg)
-
-</div>
-
-<br />
-
-## 🏆 Coding Profiles
-
-<div align="center">
-
-[![LeetCode](https://img.shields.io/badge/LeetCode-Profile-FFA116?style=for-the-badge&logo=leetcode&logoColor=black)](https://leetcode.com/u/jaspreetkaur25/)
-[![GeeksforGeeks](https://img.shields.io/badge/GeeksforGeeks-Profile-2F8D46?style=for-the-badge&logo=geeksforgeeks&logoColor=white)](https://www.geeksforgeeks.org/profile/jaspreetkau988f)
-[![CodeChef](https://img.shields.io/badge/CodeChef-Profile-5B4638?style=for-the-badge&logo=codechef&logoColor=white)](https://www.codechef.com/users/jk_25)
-
-</div>
-
-<br />
-
-## 📫 Connect With Me
-
-<div align="center">
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/jaspreetkaurb031/)
-[![Email](https://img.shields.io/badge/Email-Say%20Hi-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jaspreetkaurb4564@gmail.com)
-[![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/jaspreetkaur031)
-
-</div>
-
-<br />
-
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6A5ACD,100:F75C7E&height=120&section=footer" width="100%" alt="footer wave" />
-
-<sub>Built with curiosity, one broken build at a time — Jaspreet Kaur</sub>
-
-</div>
+<sub>Project Map · drawn from my public repositories · made with <a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=footer&amp;utm_content=jaspreetkaur031">GitSkins</a></sub>
