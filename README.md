@@ -27,6 +27,7 @@
 <li>🔧 Enjoy building end-to-end applications</li>
 <li>📚 Practising Data Structures &amp; Algorithms</li>
 <li>🚀 Always learning something new</li>
+<li>> Explore my Portfolio : <a href="https://wildcode-jaspreet.netlify.app/"> </li>
 </ul>
 </td>
 <td width="35%" align="center">
