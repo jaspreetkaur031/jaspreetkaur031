@@ -28,6 +28,7 @@
 <li>📚 Practising Data Structures &amp; Algorithms</li>
 <li>🚀 Always learning something new</li>
 <li>> Explore my Portfolio : <a href="https://wildcode-jaspreet.netlify.app/">wildcode-jaspreet-Kaur </a> </li>
+  <p>Explore in different modes</p>
 </ul>
 </td>
 <td width="35%" align="center">
